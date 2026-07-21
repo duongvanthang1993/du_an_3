@@ -1,0 +1,30 @@
+/* CSS đơn giản cho sơ đồ ghế */
+.seat-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+}
+
+.seat-row {
+    display: flex;
+    gap: 8px;
+}
+
+.seat {
+    width: 40px;
+    height: 40px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+/* Các class đổi màu theo trạng thái ghế */
+.seat.available { background-color: #e0e0e0; color: #333; } /* 0: Trống */
+.seat.sold      { background-color: #f44336; color: #fff; cursor: not-allowed; } /* 1: Đã bán */
+.seat.vip       { background-color: #ffb300; color: #000; } /* 2: VIP */
+.seat.selected  { background-color: #4caf50; color: #fff; } /* Đang chọn (Dùng cho Task 3) */

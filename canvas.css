@@ -1,0 +1,14 @@
+/* CSS đơn giản giúp Canvas hiển thị rõ ràng */
+.chart-wrapper {
+    margin-top: 20px;
+    padding: 15px;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+#revenueCanvas {
+    border: 1px solid #ddd;
+    background-color: #fafafa;
+}
