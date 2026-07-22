@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>dư an 2</title>
+    <link rel="stylesheet" href="trangtri.css">
+    <link rel="stylesheet" href="canvas.css">
+</head>
+<body>
+<header class="app-header">
+    <h1>HỆ THỐNG BÁN VÉ</h1>
+</header>
+<div class="room-selection-box">
+    <label for="room-select"><strong>🏢 Chọn Phòng Chiếu:</strong></label>
+    <select id="room-select" class="form-control" onchange="handleRoomChange(this.value)">
+        <option value="0">Phòng 1 (Standard)</option>
+        <option value="1">Phòng 2 (VIP Room)</option>
+        <option value="2">Phòng 3 (IMAX)</option>
+    </select>
+</div>
+<main class="pos-container">
+    <section class="left-section">
+        <div class="movie-selection-box">
+            <label for="movie-select"><strong>🎬 Chọn Phim Chiếu:</strong></label>
+
+            <select id="movie-select" class="form-control" onchange = "handleMovieChange(this.value)">
+            </select>
+
+        </div>
+        <div id="seat-container" class="seat-container"></div>
+        <div class="seat-legend">
+            <span class="legend-item"><span class="seat-sample available"></span> Thường</span>
+            <span class="legend-item"><span class="seat-sample vip"></span> VIP (+50%)</span>
+            <span class="legend-item"><span class="seat-sample selected"></span> Đang chọn</span>
+            <span class="legend-item"><span class="seat-sample sold"></span> Đã bán</span></div>
+        <div class="auto-pick-box">
+            <h4>⚡ Tính Năng Auto-Pick (Tìm Ghế Liền Kề)</h4>
+            <div class="auto-pick-controls">
+                <input type="number" id="auto-pick-count" min="1" max="10" value="2" placeholder="Số ghế">
+                <button id="btn-auto-pick" class="btn btn-secondary" onclick="handleAutoPick()">Tự Động Chọn</button>
+            </div>
+        </div>
+    </section>
+    <section class="right-section">
+        <div class="cart-box">
+            <h3>🛒 Giỏ Hàng Real-time</h3>
+            <div id="cart-details" class="cart-details">
+                <p class="empty-cart-msg">Chưa có ghế nào được chọn</p>
+            </div>
+
+            <div class="cart-summary">
+                <span>Tổng tiền:</span>
+                <strong id="total-price" class="total-price">0 VND</strong>
+            </div>
+
+            <button id="btn-checkout" class="btn btn-primary" onclick="processCheckout()">
+                💳 Xuất Vé & Thanh Toán
+            </button>
+        </div>
+    </section>
+
+</main>
+<section class="dashboard-section">
+    <div class="admin-movie-dashboard" style="margin-top: 20px; padding: 15px; border: 1px solid #ccc; background: #f9f9f9;">
+        <h3>🎬 Quản Lý Danh Sách Phim (Admin Dashboard)</h3>
+        <div class="controls" style="margin-bottom: 15px; display: flex; gap: 10px;">
+            <input type="text" id="search-movie-input" placeholder="Tìm kiếm phim..." oninput="handleSearchMovie(this.value)" style="padding: 5px;">
+
+            <select id="sort-movie-select" onchange="handleSortMovie(this.value)" style="padding: 5px;">
+                <option value="default">-- Sắp xếp theo --</option>
+                <option value="title-asc">Tên (A-Z)</option>
+                <option value="title-desc">Tên (Z-A)</option>
+                <option value="price-asc">Giá tăng dần</option>
+                <option value="price-desc">Giá giảm dần</option>
+                <option value="revenue-desc">Doanh thu cao nhất</option>
+            </select>
+        </div>
+        <div id="admin-movie-list">
+
+        </div>
+        <div class="datastream-dashboard" style="margin-top: 20px; padding: 15px; border: 1px solid #2196F3; background: #e3f2fd;">
+            <h3>📊 Báo Cáo Thanh Lọc Dữ Liệu DataStream (ADM-05)</h3>
+            <button class="btn btn-secondary" onclick="generateDataStreamReposts()" style="margin-bottom: 10px; padding: 8px 12px; cursor: pointer;">
+                🔄 Xuất Báo Cáo DataStream (Filter / Reduce / Map)
+            </button>
+            <div id="datastream-results" style="background: white; padding: 10px; border-radius: 4px; font-family: monospace;">
+                <em>Nhấn nút trên để quét lịch sử giao dịch và trích xuất báo cáo...</em>
+            </div>
+        </div>
+    </div>
+    <div class="referral-dashboard" style="margin-top: 20px; padding: 15px; border: 1px solid #9C27B0; background: #f3e5f5;">
+        <h3>🌐 Mạng Lưới Điểm Thưởng Giới Thiệu Đa Cấp Đệ Quy (ADM-07)</h3>
+        <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+            <select id="referral-customer-select" class="form-control" style="padding: 5px;">
+                <option value="C01">Khách A (ID: C01) - Gốc mạng lưới</option>
+                <option value="C02">Khách B (ID: C02)</option>
+                <option value="C03">Khách C (ID: C03)</option>
+                <option value="C04">Khách D (ID: C04)</option>
+            </select>
+            <button class="btn btn-primary" onclick="handleCalculateReferralPoints()" style="padding: 6px 12px; cursor: pointer;">
+                🧮 Tính Điểm Thưởng Đệ Quy
+            </button>
+        </div>
+        <div id="referral-results" style="background: white; padding: 10px; border-radius: 4px;">
+            <em>Chọn khách hàng và bấm tính điểm để xem thuật toán đệ quy quét cây mạng lưới...</em>
+        </div>
+    </div>
+    </div>
+    <div class="chart-wrapper">
+        <h3>📊 Biểu Đồ Doanh Thu Theo Thời Gian Thực (POS-07)</h3>
+        <canvas id="revenueCanvas" width="600" height="300"></canvas>
+    </div>
+</section>
+
+
+<script>
+    const mathUtils={
+        formatCurrency: function (amount =0,currency ="VND"){
+            if (typeof amount !=="number"||isNaN(amount)) amount=0;
+            return `${amount.toLocaleString("vi-VN")} ${currency}`;
+        },
+        calculateTicketPrice:(seatType, basePrice =0)=>{
+            let multiplier =1;
+            if (seatType===2) multiplier=1.5;
+            else if (seatType===3) multiplier=2;
+            return basePrice*multiplier;
+        }
+    }
+    const movies = [
+
+        {id: "M01", title: "Mai", basePrice: 80000, revenue: 15000000},
+        {id: "M02", title: "Lật Mặt 7", basePrice: 90000, revenue: 25000000},
+        {id: "M03", title: "Dune: Hành Tinh Cát 2", basePrice: 100000, revenue: 18000000},
+        {id: "M04", title: "Kung Fu Panda 4", basePrice: 85000, revenue: 9000000}
+    ];
+    const customerReferralTree = [
+        { id: "C01", name: "Khách A", referrals: ["C02", "C03"] },
+        { id: "C02", name: "Khách B", referrals: ["C04"] },
+        { id: "C03", name: "Khách C", referrals: [] },
+        { id: "C04", name: "Khách D", referrals: [] }
+    ];
+    const ADMIN_PASSWORD_DEFAULT = "admin123";
+    const STORAGE_KEYS = {
+        SEAT_MATRIX: "cinema_seat_matrix",
+        REVENUE_HISTORY: "cinema_revenue_history",
+        TRANSACTION_HISTORY: "cinema_transaction_history"
+    };
+
+    const defaultSeatMatrix = [
+        [
+            [0, 1, 2, 0, 1, 0, 2],
+            [0, 1, 1, 0, 1, 2, 1],
+            [0, 1, 2, 0, 1, 0, 2],
+            [0, 1, 1, 0, 1, 2, 1],
+            [0, 0, 2, 0, 1, 2, 1],
+        ],
+        [
+            [0, 1, 0, 2, 1, 0, 2, 1],
+            [0, 1, 1, 0, 0, 0, 2, 2],
+            [1, 0, 2, 1, 2, 1, 2, 1]
+        ],
+        [
+            [1, 1, 1, 2, 2, 0, 1, 1, 2],
+            [0, 1, 2, 1, 1, 0, 1, 2, 0],
+            [0, 1, 2, 1, 2, 1, 2, 1, 2]
+        ]
+    ];
+
+
+ let displayedMovies=[...movies];
+    let roomsMatrix=[];
+    let currentRoomIndex = 0;
+    let selectedSeat = [];
+    let currentMovieBasePrice = movies[0].basePrice;
+    let transactionHistory =[];
+    let revenueHistory=[];
+
+    function renderAdminMovieList(movieList) {
+        const container = document.getElementById("admin-movie-list");
+        if (!container) return;
+        container.innerHTML = movieList.map(m => `
+            <div style="display:flex; justify-content:space-between; padding:8px; border-bottom:1px solid #ddd;">
+                <span><strong>${m.title}</strong> (${m.id})</span>
+                <span>Giá: ${mathUtils.formatCurrency(m.basePrice)} | Doanh thu: ${mathUtils.formatCurrency(m.revenue)}</span>
+            </div>
+        `).join("");
+    }
+
+    function handleSearchMovie(keyword) {
+        const term = keyword.toLowerCase().trim();
+        displayedMovies = movies.filter(movie => movie.title.toLowerCase().includes(term));
+        renderAdminMovieList(displayedMovies);
+    }
+
+    function handleSortMovie(type) {
+        switch (type) {
+            case "title-asc":
+                displayedMovies.sort((a, b) => a.title.localeCompare(b.title));
+                break;
+            case "title-desc":
+                displayedMovies.sort((a, b) => b.title.localeCompare(a.title));
+                break;
+            case "price-asc":
+                displayedMovies.sort((a, b) => a.basePrice - b.basePrice); //// Phép trừ a - b để xếp số tăng dần
+                break;
+            case "price-desc":
+                displayedMovies.sort((a, b) => b.basePrice - a.basePrice); //// Phép trừ b - a để xếp số giảm dần
+                break;
+            case "revenue-desc":
+                displayedMovies.sort((a, b) => b.revenue - a.revenue);
+                break;
+            default:
+                displayedMovies = [...movies];
+        }
+        renderAdminMovieList(displayedMovies);
+    }
+
+    function renderMovieSelectOptions() {
+        const selectElem = document.getElementById("movie-select");
+        if (!selectElem) return;
+        selectElem.innerHTML = movies.map(m => `
+            <option value="${m.id}">${m.title} (${mathUtils.formatCurrency(m.basePrice)} )</option>
+        `).join("");
+    }
+    function handleMovieChange(movieId){
+        const foundMovie=movies.find(m=>m.id===movieId);
+        if (foundMovie){
+            currentMovieBasePrice=foundMovie.basePrice
+selectedSeat=[];
+        renderSeatMatrix(roomsMatrix[currentRoomIndex]);
+        renderCartDetails(selectedSeat,currentMovieBasePrice);
+        }
+    }
+
+
+
+    function handleRoomChange(roomValue) {
+        const roomIdx = parseInt(roomValue);
+        if (isNaN(roomIdx) || roomIdx < 0 || roomIdx >= roomsMatrix.length) {
+            alert("phòng chiếu không hợp lệ:");
+            return;
+        }
+        currentRoomIndex = roomIdx;
+        selectedSeat = [];
+        renderSeatMatrix(roomsMatrix[currentRoomIndex]);
+        renderCartDetails(selectedSeat, currentMovieBasePrice);
+    }
+
+    /////po2
+    function renderSeatMatrix(matrix) {
+        const container = document.getElementById("seat-container");
+        container.innerHTML = "";
+        const matrixHtml = matrix.map((row, rowIndex) => {
+            const rowLabel = String.fromCharCode(65 + rowIndex);
+            const seatsHtml = row.map((seatStatus, colIndex) => {
+                const statusClass =
+                    seatStatus === 0 ? "available" :
+                        seatStatus === 1 ? "sold" :
+                            seatStatus === 2 ? "vip" : "available";
+                const seatName = `${rowLabel}${colIndex + 1}`;
+                return `
+                <button
+                class="seat ${statusClass}"
+                data-row="${rowIndex}"
+                data-col="${colIndex}"
+                ${seatStatus === 1 ? "disabled" : ""}
+                >
+                ${seatName}
+                </button>
+                `;
+
+            }).join("");
+            return `<div class="seat-row">${seatsHtml}</div>`;
+
+        }).join("");
+        container.innerHTML = matrixHtml;
+    }
+
+
+    function setupSeatSelection() {
+        const container = document.getElementById("seat-container");
+        container.addEventListener("click", function (event) {
+            const seatBtn = event.target.closest(".seat");
+            if (!seatBtn || seatBtn.disabled) return;
+            const row = parseInt(seatBtn.dataset.row);
+            const col = parseInt(seatBtn.dataset.col);
+            toggleSeatSelection(row, col, seatBtn)
+        });
+    }
+
+    //ps03 xuwr lys trangj thais baatj tawts cuar ghees
+    function toggleSeatSelection(row, col, seatBtn) {
+        const existingIndex = selectedSeat.findIndex((seat) => seat.row === row && seat.col === col);
+        const currentMatrix = roomsMatrix[currentRoomIndex];
+
+        if (existingIndex !== -1) {
+            selectedSeat.splice(existingIndex, 1);
+            const originalStatus = currentMatrix[row][col];
+            seatBtn.classList.remove("selected");
+            seatBtn.classList.add(originalStatus === 2 ? "vip" : "available");
+        } else {
+            const seatType = currentMatrix[row][col];
+            const seatPrice = mathUtils.calculateTicketPrice(seatType,currentMovieBasePrice);
+            selectedSeat.push({
+                row: row,
+                col: col,
+                type: seatType,
+                price: seatPrice
+            });
+            seatBtn.classList.remove("available", "vip");
+            seatBtn.classList.add("selected");
+        }
+        updateTotalPrice();
+        renderCartDetails(selectedSeat, currentMovieBasePrice);
+    }
+
+    function updateTotalPrice() {
+        const totalAmount = selectedSeat.reduce((sum, seat) => {
+            return sum + seat.price;
+        }, 0);
+        const priceElement = document.getElementById("total-price");
+        if (priceElement) {
+            priceElement.textContent = mathUtils.formatCurrency(totalAmount);
+        }
+    }
+
+    setupSeatSelection();
+
+    ///po04
+
+    function calculateTicketPrice(seatType, basePrice) {
+        let priceMultiplier = 1;
+        switch (seatType) {
+            case 0:
+                priceMultiplier = 1;
+                break;
+            case 2:
+                priceMultiplier = 1.5;
+                break;
+            case 3:
+                priceMultiplier = 2;
+                break;
+            default:
+                priceMultiplier = 1;
+                break;
+        }
+        return basePrice * priceMultiplier;
+    }
+
+    function getSeatTypeName(seatType) {
+        switch (seatType) {
+            case 0:
+                return "Thường";
+            case 2:
+                return "VIP";
+            case 3:
+                return "Couple";
+            default:
+                return "Không xác định";
+        }
+    }
+
+    //3...
+    function renderCartDetails(selectedSeat, basePrice) {
+        const cartContainer = document.getElementById("cart-details");
+        const totalPriceElement = document.getElementById("total-price");
+        if (!cartContainer || !totalPriceElement) return;
+
+        if (!selectedSeat || selectedSeat.length === 0) {
+            cartContainer.innerHTML = `<p class="empty-cart-msg">Chưa có ghế nào được chọn</p>`;
+            totalPriceElement.textContent = mathUtils.formatCurrency(0);
+            return;
+        }
+        const cartItemsHTML = selectedSeat.map((seat) => {
+            const rowLabel = String.fromCharCode(65 + seat.row);
+            const seatName = `${rowLabel}${seat.col + 1}`;
+
+            const seatTypeName = getSeatTypeName(seat.type);
+            const itemPrice = mathUtils.calculateTicketPrice(seat.type, basePrice);
+            return `
+            <div class="cart-item">
+            <span class="seat-code">Ghế <strong>${seatName}</strong> (${seatTypeName})</span>
+            <span class="seat-price">${mathUtils.formatCurrency(itemPrice)}</span>
+            </div>
+            `;
+        }).join("");
+        const totalAmount = selectedSeat.reduce((sum, seat) => {
+            return sum + mathUtils.calculateTicketPrice(seat.type, basePrice);
+        }, 0);
+        cartContainer.innerHTML = cartItemsHTML;
+        totalPriceElement.textContent = mathUtils.formatCurrency(totalAmount);
+    }
+    //pos5
+
+    ///sủa 1
+    function validateAdminAuthForVip(seats) {
+        const hasVipSeat = seats.some((seat) => seat.type === 2);
+        if (hasVipSeat) {
+            const inputPasword = prompt("Giỏ hàng của bạn có chứa ghế VIP. Vui lòng nhập mã Admin để cấp quyền:");
+            if (inputPasword === null) {
+                throw new Error("Giao dịch bị hủy do thiếu xác nhận của Admin.");
+            }
+            if (inputPasword !== ADMIN_PASSWORD_DEFAULT) {
+                throw new Error("Mật khẩu Admin không chính xác! Không thể xuất vé VIP.");
+            }
+        }
+    }
+
+    ///3
+
+
+    function caculateTotalCartAmount(seats, basePrice) {
+        return seats.reduce(
+            (sum, seat) => sum + calculateTicketPrice(seat.type, basePrice),
+            0
+        );
+    }
+
+    ///tach ham
+    function updateSeatsToSold(seats, matrix) {
+        seats.forEach((seat) => {
+            matrix[seat.row][seat.col] = 1
+        });
+    }
+
+    function saveTransactionToHistory(seats, totalAmount) {
+        const cloneCart = JSON.parse(JSON.stringify(seats));
+        const newTransaction = {
+            id: "TX" + Date.now(),
+            customerName:"Khách hàng #"+ Math.floor(Math.random()*899+100),
+            cart: cloneCart,
+            total: totalAmount,
+            createAlt: new Date().toDateString()
+        };
+        transactionHistory.push(newTransaction);
+        localStorage.setItem("cinema_transaction_history", JSON.stringify(transactionHistory));
+        console.log("Đã lưu lịch sử đơn hàng độc lập", newTransaction);
+    }
+
+
+    ///sua ham cu
+    function processCheckout() {
+        try {
+            if (!selectedSeat || selectedSeat.length === 0) {
+                throw new Error("Giỏ hàng rỗng vui lòng chon it nhất một ghê");
+            }
+            validateAdminAuthForVip(selectedSeat);
+            const totalAmount = caculateTotalCartAmount(selectedSeat, currentMovieBasePrice);
+
+            const isConfirmed = confirm(
+                `Xác nhận thanh toán:\n----------------\nSố lượng:${selectedSeat.length} vé\nTổng tiền:${totalAmount.toLocaleString("vi-VN")}\n\nBạn có chắc chắn muốn xuất vé`
+            );
+            if (!isConfirmed) {
+                alert("bạn đã thao tác hủy thanh toán");
+                return;
+            }
+
+            saveTransactionToHistory(selectedSeat, totalAmount);
+            updateSeatsToSold(selectedSeat,roomsMatrix[currentRoomIndex]);
+            recordNewTransaction(totalAmount);
+            saveData();
+            selectedSeat = [];
+            renderSeatMatrix(roomsMatrix[currentRoomIndex]);
+            renderCartDetails(selectedSeat, currentMovieBasePrice);
+            alert("thông báo thanh toán thành công! vé được xuất");
+
+
+        } catch
+            (error) {
+            alert(`LỖITHANH TOÁN:${error.message}`);
+            console.error("Chi tiết ỗi thanh toán", error);
+        }
+    }
+
+    ////4
+
+    ////cho nay laf hets
+
+    function findContiguousSeats(matrix, numSeats) {
+        for (let r = 0; r < matrix.length; r++) {
+            const currentRow = matrix[r];
+            let contiguousSeat = [];
+            //
+            for (let c = 0; c < currentRow.length; c++) {
+                const seatStatus = currentRow[c];
+
+                if (seatStatus === 0 || seatStatus === 2) {
+                    contiguousSeat.push({row: r, col: c, type: seatStatus});
+                    ///
+                    if (contiguousSeat.length === numSeats) {
+                        return contiguousSeat;
+                    }
+                } else {
+                    contiguousSeat = [];
+                }
+            }
+
+        }
+        return null;
+    }
+
+    function handleAutoPick() {
+        try {
+
+            const countInput = document.getElementById("auto-pick-count");
+            const numSeats = parseInt(countInput ? countInput.value : "0");
+            if (isNaN(numSeats) || numSeats <= 0) {
+                throw new Error("Vui lòng nhập số lượng ghế hợp lệ (lớn hơn 0).");
+            }
+            const foundSeats = findContiguousSeats(roomsMatrix[currentRoomIndex], numSeats);
+            if (!foundSeats) {
+                throw new Error(`Rất tiếc! Không tìm thấy ${numSeats} ghế trống nằm liền kề nhau trên cùng 1 hàng`)
+            }
+            selectedSeat = [];
+            foundSeats.forEach((seat) => {
+                const price =mathUtils.calculateTicketPrice(seat.type,currentMovieBasePrice)
+                selectedSeat.push({
+                    row: seat.row,
+                    col: seat.col,
+                    type: seat.type,
+                    price: price
+                });
+            });
+            renderSeatMatrix(roomsMatrix[currentRoomIndex]);
+            selectedSeat.forEach((seat) => {
+                const btn = document.querySelector(`.seat[data-row="${seat.row}"][data-col="${seat.col}"]`);
+                if (btn) {
+                    btn.classList.remove("available", "vip");
+                    btn.classList.add("selected");
+                }
+            });
+            renderCartDetails(selectedSeat, currentMovieBasePrice);
+            alert(` da tu dong chon${numSeats}ghe lien ke thanh cong`);
+
+        } catch (error) {
+            alert(`thong bao AUTO-PICK:${error.message}`);
+        }
+
+    }
+    function getVipTicketsSolid(history){
+        return history.flatMap(tx=>tx.cart.filter(seat=>seat.type===2));
+    }
+    function calculateTotalSystemRevenue(history){
+        return history.reduce((sum,tx)=>sum+tx.total,0);
+    }
+    function formatTicketsForPrinting(history){
+        return history.map(tx=>{
+            const seatList =tx.cart.map(seat=>{
+                const  rowName =String.fromCharCode(65+seat.row);
+                return`${rowName}${seat.col+1}`;
+            }).join(",");
+            return`[Khách: ${tx.customerName||"Khách Vô Danh"}]-> Danh SÁch Ghế:(${seatList})| Tổng: ${tx.total.toLocaleString('vi-VN')}VND`;
+        });
+    }
+    function generateDataStreamReports() {
+        const container = document.getElementById("datastream-results");
+        if (!container) return;
+        if (transactionHistory.length === 0) {
+            container.innerHTML = `<b style="color:red;">Chưa có lịch sử giao dịch nào! Vui lòng thực hiện mua vé trước.</b>`;
+            return;
+        }
+        const vipTickets = getVipTicketsSolid(transactionHistory);
+        const totalRevenue = calculateTotalSystemRevenue(transactionHistory);
+        const printTickets = formatTicketsForPrinting(transactionHistory);
+        container.innerHTML = `
+            <h4>1. Danh Sách Ghế VIP Đã Bán (filter):</h4>
+            <p>-> Tổng số ghế VIP bán ra: <strong>${vipTickets.length} ghế</strong></p>
+            <hr>
+            <h4>2. Tổng Doanh Thu Toàn Rạp (reduce):</h4>
+            <p>-> Tổng tiền tích lũy: <strong style="color: green;">${mathUtils.formatCurrency(totalRevenue)}</strong></p>
+            <hr>
+            <h4>3. Mảng Dữ Liệu In Vé Xuất Xưởng (map):</h4>
+            <ul>
+                ${printTickets.map(ticketStr => `<li>${ticketStr}</li>`).join("")}
+            </ul>
+        `;
+    }
+    ///Pso-7
+    function caculayeReferralPoints(customerID,level =1){
+        const customer =cutomerReferralTree.find(c=>c.id===customerID);
+        if (!customer||!customer.referrals || customer.referrals.length===0){
+            return 0;
+        }
+        let totalPoints =0;
+        for ( const childID of customer.referrals){
+            const  pointsThisLevel =level===1?10:(level===2?5:2);
+            const pointsFromChildBranch =caculayeReferralPoints(childID,level+1);
+            totalPoints+= pointsThisLevel+pointsFromChildBranch;
+        }
+        return  totalPoints;
+    }
+    function handleCalculateReferralPoints(){
+        const selectElem =document.getElementById("referral-customer-select");
+        const resultsElem =document.getElementById("referral-results");
+        if (!selectElem|| !resultsElem)  return;
+
+        const customerID = selectElem.value;
+        const targetCustomer =customerReferralTree.find(c=>c.id===customerID);
+        if (!targetCustomer) return; ;
+        const points =caculayeReferralPoints(customerID);
+        resultsElem.innerHTML=`
+        <p style ="margin: 0; color" #4a148c">
+        👤<strong>${targetCustomer.name}</strong>(${targetCustomer.id})
+        -> Tổng điểm tich lũy đệ quy từ mạng lưới giới thiệu:
+        <span style="font-size: 18px; color: #d81b60; font-weight: bold;">${points} điểm</span>
+            </p>
+        `;
+    }
+
+
+    function drawRevenueChart() {
+        const canvas = document.getElementById("revenueCanvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        const width = canvas.width;
+        const height = canvas.height;
+        const padding = 40
+        ctx.clearRect(0, 0, width, height);
+        ///Bước 1
+        ctx.beginPath();
+        ctx.strokeStyle = "#333"
+        ctx.lineWidth = 2;
+        //trucy
+        ctx.moveTo(padding, padding);
+        ctx.lineTo(padding, height - padding);
+        ///truyc x
+        ctx.lineTo(width - padding, height - padding);
+        ctx.stroke();
+        ///buowcs 2BƯỚC 2: TÍNH TOÁN TỶ LỆ VẼ CỘT
+        const maxRevenue = Math.max(...revenueHistory, 500000);
+        const chartHeight = height - 2 * padding;
+        const chartWidth = width - 2 * padding;
+        ////
+        const barCount = revenueHistory.length;
+        const barWith = Math.min(40, (chartWidth / barCount) - 10);
+
+        revenueHistory.forEach((amount, index) => {
+            const barHeight = (amount / maxRevenue) * chartHeight;
+            const x = padding + index * (barWith + 10) + 10;
+            const y = height - padding - barHeight;
+            ctx.fillStyle = "#4CAF50";
+            ctx.fillRect(x, y, barWith, barHeight);
+            ctx.strokeStyle = "#388E3C";
+            ctx.strokeRect(x, y, barWith, barHeight);
+            ///buowcs 4
+            ctx.fillStyle = "#000";
+            ctx.font = "10px Arial";
+            ctx.textAlign = "center";
+            ctx.fillText(`đơn${index + 1}`, x + barWith / 2, height - padding + 15);
+            const amountLabel = amount >= 1000 ? `${Math.round(amount / 1000)}k` : `${amount}`;
+            if (barHeight > 10) {
+                ctx.fillText(amountLabel, x + barWith / 2, y - 5);
+            }
+        });
+
+    }
+
+    function recordNewTransaction(totalAmount) {
+        revenueHistory.push(totalAmount);
+        localStorage.setItem("cinema_revenue_history", JSON.stringify(revenueHistory));
+        drawRevenueChart();
+    }
+
+
+
+    function saveData() {
+        try {
+
+            localStorage.setItem(STORAGE_KEYS.SEAT_MATRIX, JSON.stringify(roomsMatrix));
+            localStorage.setItem(STORAGE_KEYS.REVENUE_HISTORY, JSON.stringify(revenueHistory));
+            console.log("💾 Đã lưu dữ liệu hệ thống vào LocalStorage thành công.");
+        } catch (error) {
+            console.error("❌ Lỗi khi lưu dữ liệu vào LocalStorage:", error);
+        }
+    }
+
+    ///2
+    function loadData() {
+        try {
+            const storedSeatData = localStorage.getItem(STORAGE_KEYS.SEAT_MATRIX);
+            if (storedSeatData) {
+                roomsMatrix= JSON.parse(storedSeatData);
+            } else {
+                roomsMatrix = defaultSeatMatrix;
+            }
+            const storedRevenueData = localStorage.getItem(STORAGE_KEYS.REVENUE_HISTORY);
+            if (storedRevenueData) {
+                revenueHistory = JSON.parse(storedRevenueData);
+            } else {
+                revenueHistory = [0];
+            }
+            const storedTxData = localStorage.getItem(STORAGE_KEYS.TRANSACTION_HISTORY);
+            if (storedTxData) {
+                transactionHistory = JSON.parse(storedTxData);
+            } else {
+                transactionHistory = [];
+            }
+        } catch (error) {
+            console.error("❌ Lỗi khi khôi phục dữ liệu từ LocalStorage:", error);
+            roomsMatrix = defaultSeatMatrix;
+            revenueHistory = [0];
+        }
+    }
+
+    function initApp() {
+        loadData();
+        renderMovieSelectOptions();
+        renderAdminMovieList(displayedMovies);
+        renderSeatMatrix(roomsMatrix[currentRoomIndex]);
+        drawRevenueChart();
+        setupSeatSelection();
+    }
+
+    document.addEventListener("DOMContentLoaded", initApp);
+</script>
+
+</body>
+</html>
